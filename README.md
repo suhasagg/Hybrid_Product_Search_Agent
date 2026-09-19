@@ -1,4 +1,4 @@
-# Hybrid Product Search Agent — Principal+ Reference Architecture
+# Hybrid Product Search Agent —  Reference Architecture
 
 > A production-oriented hybrid product retrieval system inspired by the Amazon ESCI shopping-search task. It combines **SPLADE sparse representations** with **BGE-Large dense embeddings** in **Qdrant**, retrieves both channels concurrently, and applies **Reciprocal Rank Fusion (RRF)**. This repository is an educational/reference implementation; obtain ESCI from its authorized source and comply with its license/terms.
 
