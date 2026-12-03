@@ -232,3 +232,83 @@ Each hit exposes fused score and dense/sparse ranks for demonstration. A public 
 - Which ranking signals are relevance, which are policy, and which are business objectives?
 
 The strongest architecture answer treats search as a continuously evaluated distributed system—not as “generate embeddings and call a vector database.”
+
+## Amazon / AWS engineering — repository-specific visual gallery
+
+**Amazon ESCI-style product relevance and retrieval.** Reuse SPLADE, BGE-Large, Qdrant, concurrent retrieval and RRF; Amazon catalog access is separate from licensed ESCI.
+
+These are independent adaptation designs, not claims of internal Amazon architecture, live account access, deployment or measured outcomes. Verify service region, IAM, permissions, licensing and interface compatibility before implementation.
+
+### 01. Dual retrieval and rank fusion
+
+![Hybrid_Product_Search_Agent: Dual retrieval and rank fusion](docs/graphics/amazon-aws/01-dual-retrieval-and-rank-fusion.svg)
+
+**Concept and step-by-step workflow:** Retrieve sparse and dense candidates concurrently; wait for both or explicitly degrade, fuse rank positions, deduplicate by product identity.
+
+**Diagram reading guide:** Shopping query → SPLADE sparse retrieval → BGE dense retrieval → RRF merge → Ranked products. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse Qdrant sparse/dense indices and current RRF; compare OpenSearch hybrid alternative behind retrieval interface without changing baseline.
+
+**Expected outputs, failure handling and validation:** Test SKU exact-match and paraphrase; report missing branch and recall changes.
+
+### 02. ESCI relevance evaluation
+
+![Hybrid_Product_Search_Agent: ESCI relevance evaluation](docs/graphics/amazon-aws/02-esci-relevance-evaluation.svg)
+
+**Concept and step-by-step workflow:** Keep exact/substitute/complement/irrelevant distinct, partition dataset without leakage and evaluate ranked results with declared gains and metrics.
+
+**Diagram reading guide:** Licensed ESCI records → Exact and substitute labels → Complement and irrelevant labels → Rank metrics → Model comparison. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Use existing ESCI reference architecture; add reproducible dataset manifest, nDCG/recall metrics and evaluation of lexical versus dense channels.
+
+**Expected outputs, failure handling and validation:** No invented Amazon search benchmark; dataset/license and label mapping validated.
+
+### 03. ASIN and variant mapping
+
+![Hybrid_Product_Search_Agent: ASIN and variant mapping](docs/graphics/amazon-aws/03-asin-and-variant-mapping.svg)
+
+**Concept and step-by-step workflow:** Map permitted catalog metadata to canonical product/variant and marketplace, preserve source revision and normalize attributes before indexing.
+
+**Diagram reading guide:** Authorized catalog item → ASIN and marketplace → Retailer SKU mapping → Variant evidence → Search index. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Add approved SP-API Catalog Items read adapter for eligible selling partners, separate from ESCI fixtures and authoritative store stock.
+
+**Expected outputs, failure handling and validation:** Reject ambiguous variants and wrong marketplace; no private Amazon ranking or all-catalog access.
+
+### 04. Compatibility-aware ranking
+
+![Hybrid_Product_Search_Agent: Compatibility-aware ranking](docs/graphics/amazon-aws/04-compatibility-aware-ranking.svg)
+
+**Concept and step-by-step workflow:** Check exact technical attributes after retrieval; explicit evidence determines compatibility rather than semantic score.
+
+**Diagram reading guide:** Candidate product → Exact model and ports → Verified compatibility facts → Filter and rerank → Grounded shortlist. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Extend current product retrieval with typed compatibility relation projection, optionally Neptune for graph traversal and Qdrant for candidates.
+
+**Expected outputs, failure handling and validation:** Unknown fit remains unknown; test near-identical models and incompatible accessories.
+
+### 05. Index revision and rollback
+
+![Hybrid_Product_Search_Agent: Index revision and rollback](docs/graphics/amazon-aws/05-index-revision-and-rollback.svg)
+
+**Concept and step-by-step workflow:** Stage both representations with same source IDs and embedding versions, verify counts and retrieval fixtures before atomic switch.
+
+**Diagram reading guide:** Catalog snapshot → Build sparse index → Build dense index → Validate parity → Promote paired revision. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse existing Qdrant collection handling; implement staged alias/version promotion and optional AWS-hosted search backend only after parity tests.
+
+**Expected outputs, failure handling and validation:** Partial build never replaces healthy revision; test embedding version drift.
+
+### 06. Commerce search latency and relevance
+
+![Hybrid_Product_Search_Agent: Commerce search latency and relevance](docs/graphics/amazon-aws/06-commerce-search-latency-and-relevance.svg)
+
+**Concept and step-by-step workflow:** Measure each retrieval path and end-to-end wall time, compare lexical-only/dense-only/hybrid on identical permitted corpus.
+
+**Diagram reading guide:** Golden queries → Recall by label → Fusion and rerank checks → Latency budget → Release decision. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Add CloudWatch/OpenTelemetry metrics to existing search evaluator; separate operational measurements from relevance scores.
+
+**Expected outputs, failure handling and validation:** No claim of Amazon internal search algorithm or measured performance until benchmark run.
+
+References: [Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/) · [Nova Act](https://docs.aws.amazon.com/nova-act/latest/userguide/what-is-nova-act.html) · [Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/what-is-the-selling-partner-api).
